@@ -226,6 +226,28 @@ $$\text{score}(i) = \sum_m w_m \cdot \frac{1}{k + \text{rank}_m(i)}$$
 Это устойчиво к разным масштабам (TF-IDF против счётчиков) и объяснимо:
 товар попал в топ нескольких источников.
 
+Фрагмент реализации (`src/recsys/models/hybrid.py`) — вклад считается по
+позиции в каждом источнике, а не по сырому скору:
+
+```python
+for model, weight in zip(self.models, self.weights, strict=True):
+    scores = model.score_users(user_idx).astype(np.float32, copy=True)
+    seen = data.train_csr[user_idx]
+    scores[seen.nonzero()] = -np.inf
+    top = np.argpartition(-scores, self.top_n - 1, axis=1)[:, :self.top_n]
+    order = np.argsort(-np.take_along_axis(scores, top, axis=1), axis=1)
+    ranked = np.take_along_axis(top, order, axis=1)
+    ranks = np.arange(self.top_n, dtype=np.float32)
+    contribution = weight / (self.rrf_k + 1.0 + ranks)
+    np.put_along_axis(
+        fused, ranked,
+        np.take_along_axis(fused, ranked, axis=1) + contribution[None, :],
+        axis=1)
+```
+
+Уже просмотренные товары исключаются до ранжирования, поэтому гибрид не
+предлагает то, что пользователь уже видел в train.
+
 ## 5.5 Two-Tower
 
 - user tower: эмбеддинг пользователя -> MLP -> L2-нормировка;
