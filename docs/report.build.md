@@ -451,6 +451,8 @@ Offline-метрики не учитывают позицию, цену, нал�
 
 # 10. Сервис
 
+## 10.1 Скрин API
+
 Эндпоинты:
 
 ```
@@ -463,7 +465,7 @@ GET  /metrics                    — Prometheus
 
 ![Swagger UI: контракт сервиса](artifacts/screenshots/api-docs.png)
 
-Фрагменты кода:
+## 10.2 Фрагменты кода
 
 ```python
 # src/recsys/serving/registry.py

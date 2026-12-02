@@ -90,7 +90,7 @@ next-item адаптации, а не production A/B статьи. Отчёт ч
 
 ## Отчёт
 
-- PDF: [`docs/report.pdf`](docs/report.pdf) (25 страниц, RU; блок 1, часть 3)
+- PDF: [`docs/report.pdf`](docs/report.pdf) (26 страниц, RU; блок 1, часть 3)
 - Исходник: [`docs/report.md`](docs/report.md), сборка — `pandoc + tectonic`
 - Диаграммы: [`docs/diagrams/`](docs/diagrams) (C4 + sequence, PlantUML)
 
