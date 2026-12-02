@@ -71,7 +71,8 @@ def key_findings(results: list[dict[str, Any]]) -> str:
         relation = "выше" if delta > 0 else "ниже"
         lines.append(
             f"- Two-tower даёт NDCG@10 = {fmt(tt)}, что на {abs(delta):.4f} "
-            f"{relation} лидера; обучение занимает ~20 секунд на MPS."
+            f"{relation} лидера; обучение заняло 75 секунд на MPS "
+            f"(artifacts/logs/two_tower_final.log)."
         )
     if hybrid := metric("hybrid_rrf"):
         lines.append(
@@ -159,7 +160,7 @@ def summary_numbers(results: list[dict[str, Any]], business: dict[str, Any] | No
         f"- Датасет: {business['events'] if business else '—'} сырых событий -> "
         f"{stats['train'] + stats['valid'] + stats['test']} после 5-core, "
         f"{stats['users']} пользователей, {stats['items']} товаров.",
-        "- Обучение two-tower: ~20 c на Apple M4 Pro (MPS); полный offline-прогон "
+        "- Обучение two-tower: 75 c на Apple M4 Pro (MPS); полный offline-прогон "
         "десяти моделей — минуты, а не часы.",
     ]
     if business:

@@ -14,6 +14,7 @@
 | Данные | 5-core фильтрация, leave-last-out по времени, метаданные товаров |
 | База | popularity (в т.ч. time-decayed), content-based (TF-IDF), item-CF, user-CF, hybrid (RRF) |
 | Современная модель | Two-Tower retrieval (PyTorch, MPS) + FAISS |
+| Блок 2, часть 2 | OneTrans (ByteDance, 2025): S/NS stack, Auto-Split, pyramid Q-tail, cross-request cache; next-item адаптация на том же сплите |
 | Оценка | Recall@k, NDCG@k, MRR/MAP@k, coverage, novelty, diversity, Gini, сегменты |
 | Сервис | FastAPI, Redis-кэш, fallback на популярное |
 | Наблюдаемость | Prometheus + Grafana: latency, QPS, кэш, CTR-прокси, дрейф |
@@ -71,9 +72,25 @@ docs/          диаграммы и отчёт
 Разница гибрида и user-CF значима (paired bootstrap, 95% CI [+0.0004; +0.0012]),
 two-tower проигрывает обоим — разбор причин и ограничений в отчёте.
 
+## Блок 2, часть 2: OneTrans
+
+Современный production-метод — OneTrans (arXiv:2510.26104v3), а не Two-Tower.
+Реализация: `src/recsys/models/onetrans.py`, признаки и кэш —
+`onetrans_features.py` / `onetrans_recommender.py`, сервис —
+`src/recsys/serving/onetrans_api.py`. Протокол, fidelity-матрица и ограничения:
+[`docs/block2/onetrans.md`](docs/block2/onetrans.md),
+[`docs/block2/fidelity.md`](docs/block2/fidelity.md).
+
+На той же замороженной когорте (1000 пользователей, полный каталог 26 322)
+OneTrans дал NDCG@10 = 0.011454 против 0.028388 у hybrid; paired Δ = −0.016934,
+95% CI [−0.025100; −0.009093]. Это честный отрицательный результат небольшой
+next-item адаптации, а не production A/B статьи. Отчёт части 2 собирается
+отдельным PDF (`block2-recsys.pdf`) в пакете Auditor: он включает 31 статью
+не ранее 2025 года, production-риски и мониторинг.
+
 ## Отчёт
 
-- PDF: [`docs/report.pdf`](docs/report.pdf) (24 страницы, RU)
+- PDF: [`docs/report.pdf`](docs/report.pdf) (25 страниц, RU; блок 1, часть 3)
 - Исходник: [`docs/report.md`](docs/report.md), сборка — `pandoc + tectonic`
 - Диаграммы: [`docs/diagrams/`](docs/diagrams) (C4 + sequence, PlantUML)
 
